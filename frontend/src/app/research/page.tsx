@@ -85,7 +85,7 @@ export default function ResearchPage() {
         setIsDiscovering(true);
         setDiscoveredKeywords([]);
         try {
-            const response = await fetch("http://127.0.0.1:8000/research/youtube/keywords", {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/research/youtube/keywords`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ niche: nicheQuery })
@@ -109,7 +109,7 @@ export default function ResearchPage() {
         setResults(null);
         try {
             if (activePlatform === "youtube") {
-                const response = await fetch("http://127.0.0.1:8000/research/youtube/search", {
+                const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/research/youtube/search`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({

@@ -38,7 +38,7 @@ export default function GenerationPage() {
             if (videoId && title) {
                 setLoading(true);
                 try {
-                    const res = await fetch(`http://127.0.0.1:8000/research/youtube/transcript/${videoId}`);
+                    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/research/youtube/transcript/${videoId}`);
                     const data = await res.json();
 
                     const context = {
@@ -105,7 +105,7 @@ export default function GenerationPage() {
 
         setLoading(true);
         try {
-            const res = await fetch("http://127.0.0.1:8000/generation/extract-visual-prompt", {
+            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/generation/extract-visual-prompt`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ script: result.content })
@@ -139,7 +139,7 @@ export default function GenerationPage() {
             formData.append("quality", quality);
             if (refImage) formData.append("image", refImage);
 
-            const response = await fetch("http://127.0.0.1:8000/generation/image-prompt", {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/generation/image-prompt`, {
                 method: "POST",
                 body: formData
             });
@@ -162,7 +162,7 @@ export default function GenerationPage() {
 
         try {
             if (activeTab === "script") {
-                const response = await fetch("http://127.0.0.1:8000/generation/script", {
+                const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/generation/script`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ prompt })
@@ -183,7 +183,7 @@ export default function GenerationPage() {
                 formData.append("aspect_ratio", aspectRatio);
                 formData.append("quality", quality);
 
-                const response = await fetch("http://127.0.0.1:8000/generation/generate", {
+                const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/generation/generate`, {
                     method: "POST",
                     body: formData
                 });
