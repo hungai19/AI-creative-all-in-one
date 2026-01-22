@@ -1,0 +1,39 @@
+from dotenv import load_dotenv
+import os
+
+# Load environment variables FIRST
+load_dotenv()
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from .modules.auth.router import router as auth_router
+from .modules.research.router import router as research_router
+from .modules.generation.router import router as generation_router
+from .modules.assets.router import router as assets_router
+from .modules.automation.router import router as automation_router
+from fastapi.staticfiles import StaticFiles
+
+app = FastAPI(title="AI Creative Hub API")
+
+# Mount static files
+app.mount("/static", StaticFiles(directory="app/static"), name="static")
+
+# Configure CORS
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Include routers
+app.include_router(auth_router, prefix="/auth", tags=["Auth"])
+app.include_router(research_router, prefix="/research", tags=["Research"])
+app.include_router(generation_router, prefix="/generation", tags=["Generation"])
+app.include_router(assets_router, prefix="/assets", tags=["Assets"])
+app.include_router(automation_router, prefix="/automation", tags=["Automation"])
+
+@app.get("/")
+def read_root():
+    return {"message": "Welcome to AI Creative All-in-One Hub API"}

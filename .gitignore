@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+.next/
+dist/
+.venv/
+env/
+venv/
+ENV/
+build/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Project specific
+transcript_cache/
+app/static/generated/
+prd_temp/
+prd_content/
+*.log
