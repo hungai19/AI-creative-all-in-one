@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Calendar, Plus, Clock, Tiktok, CheckCircle, AlertCircle, MoreHorizontal, ChevronLeft, ChevronRight, Video } from "lucide-react";
+import { Calendar, Plus, Clock, CheckCircle, AlertCircle, MoreHorizontal, ChevronLeft, ChevronRight, Video } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export default function SchedulerPage() {
