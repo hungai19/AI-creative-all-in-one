@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException
 from typing import Optional
-from .youtube_service import youtube_service
+from app.modules.research.youtube_service import youtube_service
 from pydantic import BaseModel
 
 router = APIRouter()
