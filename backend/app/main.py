@@ -6,11 +6,11 @@ load_dotenv()
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from .modules.auth.router import router as auth_router
-from .modules.research.router import router as research_router
-from .modules.generation.router import router as generation_router
-from .modules.assets.router import router as assets_router
-from .modules.automation.router import router as automation_router
+from app.modules.auth.router import router as auth_router
+from app.modules.research.router import router as research_router
+from app.modules.generation.router import router as generation_router
+from app.modules.assets.router import router as assets_router
+from app.modules.automation.router import router as automation_router
 from fastapi.staticfiles import StaticFiles
 
 app = FastAPI(title="AI Creative Hub API")
