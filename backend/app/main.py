@@ -19,13 +19,16 @@ app = FastAPI(title="AI Creative Hub API")
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 
 # Configure CORS
-# Allow all for now to unblock user, then restrict via env var
-allowed_origins = os.getenv("ALLOWED_ORIGINS", "*").split(",")
+# Important: When allow_origins=["*"], allow_credentials must be False
+allowed_origins_str = os.getenv("ALLOWED_ORIGINS", "*")
+allowed_origins = allowed_origins_str.split(",")
+
+is_wildcard = "*" in allowed_origins
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins,
-    allow_credentials=True,
+    allow_credentials=False if is_wildcard else True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
