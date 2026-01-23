@@ -126,7 +126,8 @@ class AIService:
                     with open(filepath, "wb") as f:
                         f.write(image_data)
                     
-                    return f"http://127.0.0.1:8000/static/generated/{filename}"
+                    base_url = os.getenv("BASE_URL", "http://127.0.0.1:8000")
+                    return f"{base_url.rstrip('/')}/static/generated/{filename}"
             
             # Fallback if no inline image but external image object
             # (Supporting different SDK versions/behaviors for the preview model)
