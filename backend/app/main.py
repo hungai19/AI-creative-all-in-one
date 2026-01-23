@@ -17,8 +17,11 @@ app = FastAPI(title="AI Creative Hub API")
 
 # Mount static files
 static_dir = os.path.join(os.path.dirname(__file__), "static")
-if not os.path.exists(static_dir):
-    os.makedirs(static_dir, exist_ok=True)
+try:
+    if not os.path.exists(static_dir):
+        os.makedirs(static_dir, exist_ok=True)
+except Exception as e:
+    print(f"Warning: Could not create static directory: {e}")
 app.mount("/static", StaticFiles(directory=static_dir), name="static")
 
 # Configure CORS
