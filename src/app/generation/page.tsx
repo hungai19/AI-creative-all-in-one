@@ -40,7 +40,7 @@ export default function GenerationPage() {
             if (videoId && title) {
                 setLoading(true);
                 try {
-                    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/research/youtube/transcript/${videoId}`);
+                    const res = await fetch(`${BASE_API_URL}/research/youtube/transcript/${videoId}`);
                     const data = await res.json();
 
                     const context = {
