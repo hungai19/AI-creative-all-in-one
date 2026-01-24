@@ -6,7 +6,9 @@ import base64
 from PIL import Image
 import io
 
-load_dotenv()
+# Load environment variables from root directory
+env_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), ".env")
+load_dotenv(env_path)
 
 api_key = os.getenv("GOOGLE_API_KEY")
 if api_key:
@@ -118,10 +120,11 @@ class AIService:
                 if part.inline_data and part.inline_data.mime_type.startswith("image/"):
                     image_data = part.inline_data.data
                     filename = f"{uuid.uuid4()}.jpg"
-                    filepath = os.path.join("app/static/generated", filename)
+                    static_generated = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "static", "generated")
+                    filepath = os.path.join(static_generated, filename)
                     
                     # Ensure directory exists
-                    os.makedirs("app/static/generated", exist_ok=True)
+                    os.makedirs(static_generated, exist_ok=True)
                     
                     with open(filepath, "wb") as f:
                         f.write(image_data)
