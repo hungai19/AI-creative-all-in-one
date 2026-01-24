@@ -39,9 +39,11 @@ async def search_youtube(request: SearchRequest):
 @router.get("/youtube/transcript/{video_id}")
 async def get_video_transcript(video_id: str):
     transcript = youtube_service.get_transcript(video_id)
-    if not transcript:
-        raise HTTPException(status_code=404, detail="Transcript not available")
-    return {"video_id": video_id, "transcript": transcript}
+    return {
+        "video_id": video_id, 
+        "transcript": transcript if transcript else "Không có bản phụ đề khả dụng.",
+        "success": True if transcript else False
+    }
 
 @router.get("/")
 async def get_research():

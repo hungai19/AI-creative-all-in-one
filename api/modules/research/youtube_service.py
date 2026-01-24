@@ -93,19 +93,29 @@ class YouTubeService:
         return videos
 
     def get_transcript(self, video_id: str) -> Optional[str]:
-        # 1. Try YouTubeTranscriptApi (fastest)
         try:
+            # Try to get manually created transcripts first
             transcript_list = YouTubeTranscriptApi.list_transcripts(video_id)
+            
             try:
-                # More comprehensive language list
-                transcript = transcript_list.find_transcript(['vi', 'en', 'en-orig', 'en-US', 'en-GB'])
+                # Prefer Vietnamese or English (Manual)
+                transcript = transcript_list.find_transcript(['vi', 'en'])
             except:
-                transcript = next(iter(transcript_list))
+                try:
+                    # Look for ANY manual transcript
+                    transcript = transcript_list.find_manually_created_transcript(['vi', 'en', 'fr', 'es', 'zh'])
+                except:
+                    try:
+                        # Look for ANY auto-generated transcript
+                        transcript = transcript_list.find_generated_transcript(['vi', 'en'])
+                    except:
+                        # Fallback to the first available transcript
+                        transcript = next(iter(transcript_list))
             
             data = transcript.fetch()
             return " ".join([t['text'] for t in data])
         except Exception as e:
-            print(f"API Transcript fail for {video_id}: {e}")
+            print(f"YouTubeTranscriptApi fail for {video_id}: {e}")
 
         # 2. Try yt-dlp metadata extraction (no download)
         try:
