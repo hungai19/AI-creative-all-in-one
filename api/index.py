@@ -30,7 +30,7 @@ try:
 except Exception as e:
     print(f"Warning: Could not create static directory: {e}")
 
-app.mount("/api/static", StaticFiles(directory=static_dir), name="static")
+app.mount("/static", StaticFiles(directory=static_dir), name="static")
 
 # Configure CORS
 # Khi gộp chung, thực tế CORS sẽ ít khắt khe hơn vì cùng domain
@@ -47,16 +47,16 @@ app.add_middleware(
 )
 
 # Include routers
-app.include_router(auth_router, prefix="/api/auth", tags=["Auth"])
-app.include_router(research_router, prefix="/api/research", tags=["Research"])
-app.include_router(generation_router, prefix="/api/generation", tags=["Generation"])
-app.include_router(assets_router, prefix="/api/assets", tags=["Assets"])
-app.include_router(automation_router, prefix="/api/automation", tags=["Automation"])
+app.include_router(auth_router, prefix="/auth", tags=["Auth"])
+app.include_router(research_router, prefix="/research", tags=["Research"])
+app.include_router(generation_router, prefix="/generation", tags=["Generation"])
+app.include_router(assets_router, prefix="/assets", tags=["Assets"])
+app.include_router(automation_router, prefix="/automation", tags=["Automation"])
 
-@app.get("/api/python")
+@app.get("/python")
 def read_root():
     return {"message": "Welcome to AI Creative Integrated API"}
 
-@app.get("/api")
+@app.get("/")
 def read_root_alias():
     return {"message": "AI Creative API is active"}

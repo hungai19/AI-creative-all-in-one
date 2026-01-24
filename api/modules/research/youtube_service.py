@@ -6,6 +6,12 @@ import yt_dlp
 import requests
 from typing import List, Dict, Optional
 
+from dotenv import load_dotenv
+
+# Ensure .env is loaded (especially for standalone scripts or serverless)
+env_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))), ".env")
+load_dotenv(env_path)
+
 class YouTubeService:
     def __init__(self):
         self.api_key = os.getenv("GOOGLE_API_KEY")
@@ -93,50 +99,50 @@ class YouTubeService:
         return videos
 
     def get_transcript(self, video_id: str) -> Optional[str]:
+        # 1. Try YouTubeTranscriptApi
         try:
-            # Try to get manually created transcripts first
-            transcript_list = YouTubeTranscriptApi.list_transcripts(video_id)
+            # Dynamically check for method names (compatibility fix)
+            if hasattr(YouTubeTranscriptApi, 'list_transcripts'):
+                transcript_list = YouTubeTranscriptApi.list_transcripts(video_id)
+            elif hasattr(YouTubeTranscriptApi, 'list'):
+                # Pass self/class if it's an instance method or use correctly
+                try:
+                    transcript_list = YouTubeTranscriptApi().list(video_id)
+                except:
+                    transcript_list = YouTubeTranscriptApi.list(video_id)
+            else:
+                raise AttributeError("YouTubeTranscriptApi has no list/list_transcripts method")
             
             try:
-                # Prefer Vietnamese or English (Manual)
                 transcript = transcript_list.find_transcript(['vi', 'en'])
             except:
                 try:
-                    # Look for ANY manual transcript
-                    transcript = transcript_list.find_manually_created_transcript(['vi', 'en', 'fr', 'es', 'zh'])
+                    transcript = transcript_list.find_generated_transcript(['vi', 'en'])
                 except:
-                    try:
-                        # Look for ANY auto-generated transcript
-                        transcript = transcript_list.find_generated_transcript(['vi', 'en'])
-                    except:
-                        # Fallback to the first available transcript
-                        transcript = next(iter(transcript_list))
+                    transcript = next(iter(transcript_list))
             
             data = transcript.fetch()
             return " ".join([t['text'] for t in data])
         except Exception as e:
             print(f"YouTubeTranscriptApi fail for {video_id}: {e}")
 
-        # 2. Try yt-dlp metadata extraction (no download)
+        # 2. Try yt-dlp metadata extraction
         try:
             url = f"https://www.youtube.com/watch?v={video_id}"
-            import yt_dlp
-            import requests
-
             ydl_opts = {
                 'skip_download': True,
                 'writesubtitles': True,
                 'writeautomaticsub': True,
                 'quiet': True,
                 'no_warnings': True,
+                'user_agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
             }
             with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                 info = ydl.extract_info(url, download=False)
                 subtitles = info.get('subtitles', {})
                 auto_subs = info.get('automatic_captions', {})
                 
-                # Search priority
-                search_langs = ['vi', 'en', 'en-orig', 'en-US', 'en-GB']
+                search_langs = ['vi', 'en', 'en-orig', 'en-US']
                 entry = None
                 for lang in search_langs:
                     if lang in subtitles: entry = subtitles[lang]; break
@@ -144,42 +150,44 @@ class YouTubeService:
                     for lang in search_langs:
                         if lang in auto_subs: entry = auto_subs[lang]; break
                 
-                if not entry and (subtitles or auto_subs):
-                    all_available = {**subtitles, **auto_subs}
-                    entry = next(iter(all_available.values()))
-
                 if entry:
                     best_format = next((f for f in entry if f.get('ext') == 'json3'), entry[0])
-                    # Crucial: Use browser headers to avoid 429
-                    headers = {
-                        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-                        'Accept': '*/*',
-                        'Accept-Language': 'vi,en-US;q=0.9,en;q=0.8',
-                        'Referer': 'https://www.youtube.com/',
-                    }
-                    res = requests.get(best_format['url'], headers=headers, timeout=10)
+                    res = requests.get(best_format['url'], timeout=10)
                     if res.status_code == 200:
                         data = res.json()
-                        text_list = []
-                        # Handle events
-                        for event in data.get('events', []):
-                            if 'segs' in event:
-                                segs = [s.get('utf8') for s in event['segs'] if s.get('utf8') and s.get('utf8') != '\n']
-                                if segs: text_list.append(" ".join(segs))
-                            elif 'text' in event:
-                                text_list.append(event['text'])
-                        
-                        # Handle segments
+                        text_list = [event.get('text', '') for event in data.get('events', []) if 'text' in event]
                         if not text_list:
-                            for segment in data.get('segments', []):
-                                if 'utf8' in segment: text_list.append(segment['utf8'])
-                        
+                            for event in data.get('events', []):
+                                if 'segs' in event:
+                                    text_list.append(" ".join([s.get('utf8', '') for s in event['segs']]))
                         if text_list:
                             return " ".join(text_list)
-                    else:
-                        print(f"Fallback HTTP {res.status_code} for {video_id}")
         except Exception as e:
             print(f"yt-dlp fallback fail for {video_id}: {e}")
+
+        # 3. ABSOLUTE FALLBACK: Get Video Description via Data API (Always works if public)
+        try:
+            print(f"Attempting Data API fallback for {video_id}")
+            request = self.youtube.videos().list(part="snippet", id=video_id)
+            response = request.execute()
+            if response.get("items"):
+                snippet = response["items"][0]["snippet"]
+                desc = snippet.get("description", "")
+                title = snippet.get("title", "")
+                
+                if desc:
+                    return f"[FALLBACK: MÔ TẢ VIDEO]\n{desc}"
+                
+                # 4. LAST RESORT: AI BRAIN FALLBACK (Imagine based on title)
+                try:
+                    from api.core.ai import ai_service
+                    print(f"Attempting AI Brain fallback for {title}")
+                    ai_summary = ai_service.generate_script(f"Hãy tóm tắt nội dung bản thảo cho một video có tiêu đề: '{title}'. Hãy viết dưới dạng các ý chính để tôi có thể dùng làm dữ liệu kịch bản.")
+                    return f"[FALLBACK: AI TỰ ĐỘNG PHÂN TÍCH TỪ TIÊU ĐỀ]\n{ai_summary}"
+                except:
+                    pass
+        except Exception as e:
+            print(f"Data API fallback fail: {e}")
 
         return None
 

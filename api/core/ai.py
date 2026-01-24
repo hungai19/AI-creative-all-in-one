@@ -24,8 +24,13 @@ class AIService:
         # Nano Banana Pro = gemini-3-pro-image-preview
         try:
             self.image_model = genai.GenerativeModel('gemini-3-pro-image-preview')
-        except:
-            self.image_model = self.model
+            print("DEBUG: Using gemini-3-pro-image-preview for image generation")
+        except Exception as e:
+            print(f"DEBUG: Could not load gemini-3-pro-image-preview: {e}. Falling back to gemini-2.0-flash-exp-image-generation")
+            try:
+                self.image_model = genai.GenerativeModel('gemini-2.0-flash-exp-image-generation')
+            except:
+                self.image_model = self.model
 
     async def generate_script(self, prompt: str):
         try:
@@ -111,8 +116,17 @@ class AIService:
     async def create_image(self, prompt: str, aspect_ratio: str = "9:16"):
         """Actually generates an image using Nano Banana Pro (Gemini 3)."""
         try:
-            # We use the specialized image model
-            response = self.image_model.generate_content(prompt)
+            # Automatically enhance the prompt if it's too short or in Vietnamese
+            # to ensure high quality (Nano Banana Pro style)
+            if len(prompt.split()) < 10 or any(ord(c) > 127 for c in prompt):
+                print(f"DEBUG: Auto-enhancing prompt for better quality: {prompt[:50]}...")
+                enhanced = await self.generate_image_prompt(prompt, aspect_ratio)
+                final_prompt = enhanced
+            else:
+                final_prompt = prompt
+
+            print(f"DEBUG: Creating image with prompt: {final_prompt[:100]}...")
+            response = self.image_model.generate_content(final_prompt)
             
             # Identify the image in the response parts
             # Note: This structure is based on the new image generation model's expected response
@@ -129,8 +143,8 @@ class AIService:
                     with open(filepath, "wb") as f:
                         f.write(image_data)
                     
-                    base_url = os.getenv("BASE_URL", "http://127.0.0.1:8000")
-                    return f"{base_url.rstrip('/')}/static/generated/{filename}"
+                    # Return a relative URL that goes through the /api proxy for consistency
+                    return f"/api/static/generated/{filename}"
             
             # Fallback if no inline image but external image object
             # (Supporting different SDK versions/behaviors for the preview model)
