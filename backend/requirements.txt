@@ -2,13 +2,10 @@ fastapi
 uvicorn
 pydantic
 python-dotenv
-firebase-admin
-google-cloud-storage
 google-generativeai
-openai
-httpx
 google-api-python-client
 youtube-transcript-api
-pytest
+yt-dlp
+requests
 Pillow
 python-multipart

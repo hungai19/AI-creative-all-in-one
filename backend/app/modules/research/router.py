@@ -18,7 +18,7 @@ class KeywordRequest(BaseModel):
 @router.post("/youtube/keywords")
 async def get_keywords(request: KeywordRequest):
     try:
-        from ...core.ai import ai_service
+        from app.core.ai import ai_service
         return await ai_service.generate_suggestions(request.niche)
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
