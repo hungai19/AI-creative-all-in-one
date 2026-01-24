@@ -1,34 +1,41 @@
 from dotenv import load_dotenv
 import os
+import sys
+
+# Đảm bảo PYTHONPATH nhận diện thư mục hiện tại (thư mục dự án gốc)
+# Vercel sẽ gọi /api/index.py, nên ta cần add gốc dự án để nhận diện gói 'api'
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 # Load environment variables FIRST
 load_dotenv()
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.modules.auth.router import router as auth_router
-from app.modules.research.router import router as research_router
-from app.modules.generation.router import router as generation_router
-from app.modules.assets.router import router as assets_router
-from app.modules.automation.router import router as automation_router
+from api.modules.auth.router import router as auth_router
+from api.modules.research.router import router as research_router
+from api.modules.generation.router import router as generation_router
+from api.modules.assets.router import router as assets_router
+from api.modules.automation.router import router as automation_router
 from fastapi.staticfiles import StaticFiles
 
 app = FastAPI(title="AI Creative Hub API")
 
-# Mount static files
+# Mount static files (Xử lý an toàn cho Serverless)
 static_dir = os.path.join(os.path.dirname(__file__), "static")
 try:
     if not os.path.exists(static_dir):
+        # Trên môi trường serverless thực tế, việc này có thể thất bại
+        # nhưng ta vẫn bọc lại để chạy ở Local mượt mà
         os.makedirs(static_dir, exist_ok=True)
 except Exception as e:
     print(f"Warning: Could not create static directory: {e}")
+
 app.mount("/static", StaticFiles(directory=static_dir), name="static")
 
 # Configure CORS
-# Important: When allow_origins=["*"], allow_credentials must be False
+# Khi gộp chung, thực tế CORS sẽ ít khắt khe hơn vì cùng domain
 allowed_origins_str = os.getenv("ALLOWED_ORIGINS", "*")
 allowed_origins = allowed_origins_str.split(",")
-
 is_wildcard = "*" in allowed_origins
 
 app.add_middleware(
@@ -46,6 +53,10 @@ app.include_router(generation_router, prefix="/generation", tags=["Generation"])
 app.include_router(assets_router, prefix="/assets", tags=["Assets"])
 app.include_router(automation_router, prefix="/automation", tags=["Automation"])
 
-@app.get("/")
+@app.get("/api/python")
 def read_root():
-    return {"message": "Welcome to AI Creative All-in-One Hub API"}
+    return {"message": "Welcome to AI Creative Integrated API"}
+
+@app.get("/api")
+def read_root_alias():
+    return {"message": "AI Creative API is active"}

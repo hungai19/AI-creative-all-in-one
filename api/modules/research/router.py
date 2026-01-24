@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException
 from typing import Optional
-from app.modules.research.youtube_service import youtube_service
+from api.modules.research.youtube_service import youtube_service
 from pydantic import BaseModel
 
 router = APIRouter()
@@ -18,7 +18,7 @@ class KeywordRequest(BaseModel):
 @router.post("/youtube/keywords")
 async def get_keywords(request: KeywordRequest):
     try:
-        from app.core.ai import ai_service
+        from api.core.ai import ai_service
         return await ai_service.generate_suggestions(request.niche)
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

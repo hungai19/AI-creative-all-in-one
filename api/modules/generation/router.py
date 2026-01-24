@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException, File, UploadFile, Form
 from pydantic import BaseModel
 from typing import Optional
-from app.core.ai import AIService
+from api.core.ai import AIService
 
 router = APIRouter()
 ai_service = AIService()

@@ -1,5 +1,5 @@
 export class GenerationService {
-    private static API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, '');
+    private static API_URL = "/api";
 
     static async generateScript(prompt: string) {
         const response = await fetch(`${this.API_URL}/generation/script`, {
