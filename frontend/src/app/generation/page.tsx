@@ -9,6 +9,8 @@ import { cn } from "@/lib/utils";
 type TabType = "script" | "image" | "video";
 type ImageMode = "text-to-image" | "image-reference" | "restyle";
 
+const BASE_API_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, '') || 'http://127.0.0.1:8000';
+
 export default function GenerationPage() {
     const [activeTab, setActiveTab] = useState<TabType>("script");
     const [loading, setLoading] = useState(false);
@@ -105,7 +107,7 @@ export default function GenerationPage() {
 
         setLoading(true);
         try {
-            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/generation/extract-visual-prompt`, {
+            const res = await fetch(`${BASE_API_URL}/generation/extract-visual-prompt`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ script: result.content })
@@ -139,7 +141,7 @@ export default function GenerationPage() {
             formData.append("quality", quality);
             if (refImage) formData.append("image", refImage);
 
-            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/generation/image-prompt`, {
+            const response = await fetch(`${BASE_API_URL}/generation/image-prompt`, {
                 method: "POST",
                 body: formData
             });
@@ -162,7 +164,7 @@ export default function GenerationPage() {
 
         try {
             if (activeTab === "script") {
-                const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/generation/script`, {
+                const response = await fetch(`${BASE_API_URL}/generation/script`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ prompt })
@@ -183,7 +185,7 @@ export default function GenerationPage() {
                 formData.append("aspect_ratio", aspectRatio);
                 formData.append("quality", quality);
 
-                const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/generation/generate`, {
+                const response = await fetch(`${BASE_API_URL}/generation/generate`, {
                     method: "POST",
                     body: formData
                 });

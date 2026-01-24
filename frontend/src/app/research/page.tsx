@@ -14,6 +14,8 @@ type CategoryType = "video" | "product" | "forum";
 type PlatformType = "youtube" | "tiktok" | "facebook" | "shopee" | "reddit" | "fanpage";
 type ViewMode = "grid" | "list";
 
+const BASE_API_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, '') || 'http://127.0.0.1:8000';
+
 export default function ResearchPage() {
     const [activeCategory, setActiveCategory] = useState<CategoryType>("video");
     const [activePlatform, setActivePlatform] = useState<PlatformType>("youtube");
@@ -85,7 +87,7 @@ export default function ResearchPage() {
         setIsDiscovering(true);
         setDiscoveredKeywords([]);
         try {
-            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/research/youtube/keywords`, {
+            const response = await fetch(`${BASE_API_URL}/research/youtube/keywords`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ niche: nicheQuery })
@@ -109,7 +111,7 @@ export default function ResearchPage() {
         setResults(null);
         try {
             if (activePlatform === "youtube") {
-                const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/research/youtube/search`, {
+                const response = await fetch(`${BASE_API_URL}/research/youtube/search`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
